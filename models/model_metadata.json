@@ -1,0 +1,117 @@
+{
+  "model_file": "effort_ensemble_pipeline.joblib",
+  "training_rows": 134,
+  "k_selected": 5,
+  "selected_features": [
+    "Size",
+    "Complexity",
+    "relatedtechnologies",
+    "platform",
+    "Teammembers"
+  ],
+  "mi_scores_full_fit": {
+    "Size": 0.7914,
+    "Complexity": 0.7651,
+    "relatedtechnologies": 0.2762,
+    "platform": 0.1198,
+    "Teammembers": 0.0915,
+    "Experience": 0.0537,
+    "externalhardware": 0.0298,
+    "developmenttype": 0.0113,
+    "PL": 0.0,
+    "Noftasks": 0.0,
+    "Priority": 0.0,
+    "dbms": 0.0
+  },
+  "dropdown_options": {
+    "PL": [
+      "C#",
+      "Java",
+      "Python",
+      "Swift",
+      "html"
+    ],
+    "developmenttype": [
+      "Deep Learning Model",
+      "Hardware development",
+      "M",
+      "database",
+      "web"
+    ],
+    "platform": [
+      ".net",
+      "Android Studio",
+      "Google Colab",
+      "IOS",
+      "Python",
+      "Unity"
+    ],
+    "relatedtechnologies": [
+      "AI",
+      "AR",
+      "Computer vision",
+      "Gamification",
+      "IoT",
+      "LBT",
+      "Location",
+      "Voice recognition",
+      "none"
+    ],
+    "dbms": [
+      "Firebase",
+      "Placenote",
+      "SQL",
+      "Unity",
+      "Vuforia",
+      "none"
+    ]
+  },
+  "numeric_ranges": {
+    "Teammembers": {
+      "min": 2.0,
+      "max": 4.0,
+      "median": 3.0
+    },
+    "Experience": {
+      "min": 1.0,
+      "max": 30.0,
+      "median": 12.0
+    },
+    "Size": {
+      "min": 1.0,
+      "max": 5.0,
+      "median": 3.0
+    },
+    "Complexity": {
+      "min": 1.0,
+      "max": 5.0,
+      "median": 3.0
+    },
+    "Priority": {
+      "min": 1.0,
+      "max": 13.0,
+      "median": 4.0
+    },
+    "Noftasks": {
+      "min": 1.0,
+      "max": 7.0,
+      "median": 3.0
+    }
+  },
+  "sklearn_version": "1.6.1",
+  "random_state": 42,
+  "all_features": [
+    "Teammembers",
+    "Experience",
+    "Size",
+    "Complexity",
+    "Priority",
+    "Noftasks",
+    "externalhardware",
+    "PL",
+    "developmenttype",
+    "platform",
+    "relatedtechnologies",
+    "dbms"
+  ]
+}
