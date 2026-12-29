@@ -27,6 +27,34 @@ DEV_TYPE_LABELS = {
     "database": "Database Development",
 }
 
+PRESET_SCENARIOS = {
+    "⚡ Tiny Web Task": {
+        "story_summary": "As a user, I want to view the static help page, so that I understand how to use the app.",
+        "Experience": 24.0, "Teammembers": 4, "externalhardware": 0,
+        "Priority": 1, "Size": 1, "Noftasks": 1, "Complexity": 1,
+        "platform": ".net", "PL": "html", "developmenttype": "web",
+        "dbms": "SQL", "relatedtechnologies": "none",
+    },
+    "📱 Typical Android Feature": {
+        "story_summary": "As a student, I want to filter assignments by deadline, so that I submit on time.",
+        "Experience": 12.0, "Teammembers": 3, "externalhardware": 0,
+        "Priority": 3, "Size": 3, "Noftasks": 3, "Complexity": 3,
+        "platform": "Android Studio", "PL": "Java", "developmenttype": "M",
+        "dbms": "Firebase", "relatedtechnologies": "none",
+    },
+    "🚀 Complex iOS + AR Story": {
+        "story_summary": "As a visitor, I want live AR indoor navigation, so that I locate rooms effortlessly.",
+        "Experience": 1.0, "Teammembers": 2, "externalhardware": 0,
+        "Priority": 2, "Size": 5, "Noftasks": 2, "Complexity": 5,
+        "platform": "IOS", "PL": "C#", "developmenttype": "M",
+        "dbms": "Placenote", "relatedtechnologies": "AR",
+    },
+}
+
+
+def _opt_index(opts: list[str], value: str) -> int:
+    return opts.index(value) if value in opts else 0
+
 
 def _guidance(fib_sp: int) -> str:
     return {
@@ -58,10 +86,33 @@ def render(pipeline, metadata: dict, reports: dict, dark_mode: bool) -> None:
     def tag(col: str, label: str) -> str:
         return f"★ {label}" if col in selected_set else label
 
+    # One-click Preset Scenario Pills (prefill all 12 drivers & run real prediction immediately)
+    st.caption("Quick demo presets — click any scenario to fill all 12 inputs and run the ensemble:")
+    p_cols = st.columns(len(PRESET_SCENARIOS))
+    for p_col, (p_label, p_vals) in zip(p_cols, PRESET_SCENARIOS.items()):
+        if p_col.button(p_label, key=f"preset_{p_label}", width="stretch"):
+            st.session_state["preset_values"] = dict(p_vals)
+            st.session_state["pred_form_ver"] = int(st.session_state.get("pred_form_ver", 0)) + 1
+            p_inputs = {k: v for k, v in p_vals.items() if k != "story_summary"}
+            res = predict_effort(pipeline, p_inputs, use_fibonacci=use_fib, hours_per_sp=hours_per_sp)
+            sim_df = find_similar_stories(pipeline, reports["dataset"], p_inputs, top_n=5) if "dataset" in reports else None
+            st.session_state["active_prediction"] = {
+                "story_summary": p_vals["story_summary"],
+                "input_dict": p_inputs,
+                "result": res,
+                "similar_df": sim_df,
+                "custom_used": False,
+                "saved_code": None,
+            }
+            st.toast(f"Loaded preset: {p_label}", icon="✨")
+            st.rerun()
+
+    defaults = st.session_state.get("preset_values", PRESET_SCENARIOS["📱 Typical Android Feature"])
     form_ver = int(st.session_state.get("pred_form_ver", 0))
     with st.form(f"predict_form_v{form_ver}"):
         story_summary = st.text_input(
             "User Story Title / Summary (optional)",
+            value=defaults["story_summary"] if "preset_values" in st.session_state else "",
             placeholder="As a student, I want to filter assignments by deadline, so that I submit on time.",
             help="Saved in Prediction History and included in downloadable reports.",
         )
@@ -73,17 +124,19 @@ def render(pipeline, metadata: dict, reports: dict, dark_mode: bool) -> None:
                 _card_head("users", "Team Information")
                 experience = st.number_input(
                     tag("Experience", "Experience (months)"),
-                    min_value=0.0, max_value=240.0, value=12.0, step=1.0,
+                    min_value=0.0, max_value=240.0, value=float(defaults["Experience"]), step=1.0,
                     help="Average development experience in months (training range: 1–30).",
                 )
                 team_members = st.number_input(
                     tag("Teammembers", "Number of Team Members"),
-                    min_value=1, max_value=50, value=3, step=1,
+                    min_value=1, max_value=50, value=int(defaults["Teammembers"]), step=1,
                     help="Developers assigned to this story (training range: 2–4).",
                 )
                 ext_hw = st.radio(
                     tag("externalhardware", "External Hardware Required?"),
-                    options=["No (0)", "Yes (1)"], horizontal=True,
+                    options=["No (0)", "Yes (1)"],
+                    index=1 if int(defaults["externalhardware"]) == 1 else 0,
+                    horizontal=True,
                     help="Camera, sensor, wearable, or IoT device needed?",
                 )
                 external_hardware = 1 if "Yes" in ext_hw else 0
@@ -93,17 +146,17 @@ def render(pipeline, metadata: dict, reports: dict, dark_mode: bool) -> None:
                 _card_head("file", "User Story Information")
                 priority = st.number_input(
                     tag("Priority", "Priority (1 = Highest)"),
-                    min_value=1, max_value=20, value=3, step=1,
+                    min_value=1, max_value=20, value=int(defaults["Priority"]), step=1,
                     help="Backlog priority order where 1 is highest (training range: 1–13).",
                 )
                 size = st.select_slider(
                     tag("Size", "Story Size (Zia's 1–5 Scale)"),
-                    options=[1, 2, 3, 4, 5], value=3,
+                    options=[1, 2, 3, 4, 5], value=int(defaults["Size"]),
                     help="1 = XS / tiny, 3 = M / average, 5 = XL / very large.",
                 )
                 nof_tasks = st.number_input(
                     tag("Noftasks", "Number of Distinct Tasks"),
-                    min_value=1, max_value=20, value=3, step=1,
+                    min_value=1, max_value=20, value=int(defaults["Noftasks"]), step=1,
                     help="Distinct task categories: UI, backend, DB, diagrams (range: 1–7).",
                 )
 
@@ -114,19 +167,19 @@ def render(pipeline, metadata: dict, reports: dict, dark_mode: bool) -> None:
                 _card_head("cpu", "Technical Complexity")
                 complexity = st.select_slider(
                     tag("Complexity", "Complexity (Zia's 1–5 Scale)"),
-                    options=[1, 2, 3, 4, 5], value=3,
+                    options=[1, 2, 3, 4, 5], value=int(defaults["Complexity"]),
                     help="Dependencies, research needed, and skill gap (1 = low, 5 = high).",
                 )
                 platform = st.selectbox(
                     tag("platform", "Platform"),
                     options=options["platform"],
-                    index=options["platform"].index("Android Studio") if "Android Studio" in options["platform"] else 0,
+                    index=_opt_index(options["platform"], defaults["platform"]),
                     help="Target IDE or deployment platform.",
                 )
                 pl = st.selectbox(
                     tag("PL", "Programming Languages"),
                     options=options["PL"],
-                    index=options["PL"].index("Java") if "Java" in options["PL"] else 0,
+                    index=_opt_index(options["PL"], defaults["PL"]),
                     help="Primary implementation language.",
                 )
 
@@ -137,20 +190,20 @@ def render(pipeline, metadata: dict, reports: dict, dark_mode: bool) -> None:
                 dev_type = st.selectbox(
                     tag("developmenttype", "Development Type"),
                     options=dev_choices,
-                    index=dev_choices.index("M") if "M" in dev_choices else 0,
+                    index=_opt_index(dev_choices, defaults["developmenttype"]),
                     format_func=lambda v: DEV_TYPE_LABELS.get(v, v),
                     help="Category of software work.",
                 )
                 dbms = st.selectbox(
                     tag("dbms", "Database System"),
                     options=options["dbms"],
-                    index=options["dbms"].index("Firebase") if "Firebase" in options["dbms"] else 0,
+                    index=_opt_index(options["dbms"], defaults["dbms"]),
                     help="Database system used (select 'none' if not required).",
                 )
                 related_tech = st.selectbox(
                     tag("relatedtechnologies", "Related Technologies"),
                     options=options["relatedtechnologies"],
-                    index=options["relatedtechnologies"].index("none") if "none" in options["relatedtechnologies"] else 0,
+                    index=_opt_index(options["relatedtechnologies"], defaults["relatedtechnologies"]),
                     help="Specialized technology (AR, AI, IoT, Location, etc.).",
                 )
 
@@ -166,6 +219,7 @@ def render(pipeline, metadata: dict, reports: dict, dark_mode: bool) -> None:
 
     if reset_clicked:
         st.session_state["pred_form_ver"] = form_ver + 1
+        st.session_state.pop("preset_values", None)
         st.session_state.pop("active_prediction", None)
         st.rerun()
 
