@@ -1,5 +1,5 @@
 """
-AgileEffort AI — Modern B2B SaaS Application
+AgileEffort AI — Clean Modern Website with Animated Top Navigation
 Ensemble Effort Estimation for Novice Agile Teams Using Machine Learning
 
 Run from project root using:
@@ -21,6 +21,7 @@ from ml.predict import (  # noqa: F401
     predict_effort,
 )
 from ui.components import load_css
+from ui.navbar import render_navbar
 from ui.pages import (
     about,
     analytics,
@@ -30,21 +31,19 @@ from ui.pages import (
     predict_effort as predict_page,
     settings,
 )
-from ui.sidebar import render_sidebar
 from ui.storage import get_setting, init_db
 
 st.set_page_config(
     page_title="AgileEffort AI",
     page_icon="📊",
     layout="wide",
-    initial_sidebar_state="expanded",
+    initial_sidebar_state="collapsed",
 )
 
 
 def main() -> None:
     init_db()
 
-    # Load persisted theme preference on first session boot
     if "dark_mode" not in st.session_state:
         st.session_state["dark_mode"] = get_setting("dark_mode", "0") == "1"
 
@@ -59,7 +58,7 @@ def main() -> None:
 
     reports = load_datasets_and_reports()
     model_metrics = load_model_metrics()
-    page = render_sidebar(metadata, metadata.get("loaded_via", "joblib"))
+    page = render_navbar()
 
     if page == "Dashboard":
         dashboard.render(metadata, reports, model_metrics, dark_mode)
