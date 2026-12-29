@@ -11,20 +11,20 @@ import streamlit as st
 CSS_PATH = Path(__file__).resolve().parent.parent / "assets" / "styles.css"
 
 ICONS = {
-    "layers": '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>',
-    "activity": '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>',
-    "users": '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>',
-    "target": '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>',
-    "file": '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>',
-    "cpu": '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/><path d="M9 1v3M15 1v3M9 20v3M15 20v3M20 9h3M20 14h3M1 9h3M1 14h3"/></svg>',
-    "sliders": '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg>',
-    "info": '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>',
+    "layers": '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>',
+    "activity": '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>',
+    "users": '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>',
+    "target": '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>',
+    "file": '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>',
+    "cpu": '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/><path d="M9 1v3M15 1v3M9 20v3M15 20v3M20 9h3M20 14h3M1 9h3M1 14h3"/></svg>',
+    "sliders": '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg>',
+    "info": '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>',
 }
 
 LOGO_SVG = """<svg width="28" height="28" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
-  <rect width="32" height="32" rx="8" fill="#0F172A"/>
-  <path d="M9 21L13.5 13L17.5 18L21 11L23 21" stroke="#60A5FA" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
-  <circle cx="21" cy="11" r="2.2" fill="#10B981"/>
+  <rect width="32" height="32" rx="8" fill="#09090B"/>
+  <path d="M8.5 21.5L13 13.5L17.5 18L21.5 10.5L23.5 21.5" stroke="#818CF8" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="21.5" cy="10.5" r="2.2" fill="#10B981"/>
 </svg>"""
 
 PLOTLY_CONFIG = {"displayModeBar": False}
@@ -43,25 +43,29 @@ def load_css(dark_mode: bool = False) -> None:
     if dark_mode:
         css += """
         :root {
-          --bg-canvas: #090D16 !important;
-          --bg-surface: #111827 !important;
-          --bg-subtle: #1E293B !important;
+          --bg: #090D16 !important;
+          --surface: #111827 !important;
+          --subtle: #1E293B !important;
+          --nav-bg: rgba(17, 24, 39, 0.85) !important;
           --border: #1E293B !important;
-          --text-primary: #F1F5F9 !important;
-          --text-secondary: #94A3B8 !important;
-          --text-muted: #64748B !important;
-          --emerald-bg: rgba(16,185,129,0.18) !important;
-          --emerald-fg: #34D399 !important;
-          --amber-bg: rgba(245,158,11,0.18) !important;
-          --amber-fg: #FBBF24 !important;
-          --rose-bg: rgba(239,68,68,0.18) !important;
-          --rose-fg: #F87171 !important;
-          --indigo-bg: rgba(99,102,241,0.20) !important;
-          --indigo-fg: #A5B4FC !important;
+          --border-hover: #334155 !important;
+          --text: #F4F4F5 !important;
+          --text-2: #A1A1AA !important;
+          --text-3: #71717A !important;
+          --accent: #818CF8 !important;
+          --accent-soft: rgba(99, 102, 241, 0.16) !important;
+          --accent-hover: #6366F1 !important;
+          --em-bg: rgba(16, 185, 129, 0.16) !important;
+          --em-fg: #34D399 !important;
+          --am-bg: rgba(245, 158, 11, 0.16) !important;
+          --am-fg: #FBBF24 !important;
+          --rs-bg: rgba(239, 68, 68, 0.16) !important;
+          --rs-fg: #F87171 !important;
         }
-        .stMarkdown, .stMarkdown p, .stMarkdown li, label, h1, h2, h3, h4, span {
-          color: #F1F5F9;
+        .stMarkdown p, .stMarkdown li, label, h1, h2, h3, h4 {
+          color: #F4F4F5;
         }
+        .stCaption { color: #71717A !important; }
         """
     st.markdown(f"<style>{css}</style>", unsafe_allow_html=True)
 
@@ -118,19 +122,19 @@ def render_architecture_flow() -> None:
 
 
 def style_plotly(fig: go.Figure, height: int = 310, dark_mode: bool = False) -> go.Figure:
-    text_col = "#E2E8F0" if dark_mode else "#0F172A"
-    grid_col = "#1E293B" if dark_mode else "#E2E8F0"
-    muted_col = "#94A3B8" if dark_mode else "#64748B"
+    text_col = "#F4F4F5" if dark_mode else "#09090B"
+    grid_col = "#1E293B" if dark_mode else "#E5E7EB"
+    muted_col = "#A1A1AA" if dark_mode else "#52525B"
     fig.update_layout(
         height=height,
         paper_bgcolor="rgba(0,0,0,0)",
         plot_bgcolor="rgba(0,0,0,0)",
         font=dict(family="Inter, -apple-system, sans-serif", color=muted_col, size=12),
         title_font=dict(size=14, color=text_col, family="Inter, sans-serif"),
-        margin=dict(l=12, r=12, t=42, b=14),
+        margin=dict(l=10, r=10, t=42, b=14),
         xaxis=dict(gridcolor=grid_col, zerolinecolor=grid_col, tickfont=dict(color=muted_col)),
         yaxis=dict(gridcolor=grid_col, zerolinecolor=grid_col, tickfont=dict(color=muted_col)),
         legend=dict(orientation="h", yanchor="bottom", y=1.02, xanchor="right", x=1, font=dict(color=muted_col)),
-        hoverlabel=dict(bgcolor="#0F172A", font_color="#FFFFFF", bordercolor="#334155"),
+        hoverlabel=dict(bgcolor="#09090B", font_color="#FFFFFF", bordercolor="#27272A"),
     )
     return fig

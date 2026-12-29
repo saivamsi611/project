@@ -68,6 +68,7 @@ def render() -> None:
             unsafe_allow_html=True,
         )
         if st.button("Go to Effort Prediction", type="primary"):
+            st.query_params["page"] = "predict"
             st.session_state["nav_page"] = "Effort Prediction"
             st.rerun()
         return

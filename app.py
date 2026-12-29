@@ -1,5 +1,5 @@
 """
-AgileEffort AI — Clean Modern Website with Animated Top Navigation
+AgileEffort AI — Clean Modern Website with True HTML/CSS Animated Top Navbar
 Ensemble Effort Estimation for Novice Agile Teams Using Machine Learning
 
 Run from project root using:
@@ -21,7 +21,7 @@ from ml.predict import (  # noqa: F401
     predict_effort,
 )
 from ui.components import load_css
-from ui.navbar import render_navbar
+from ui.navbar import render_navbar, sync_route_and_theme
 from ui.pages import (
     about,
     analytics,
@@ -47,8 +47,10 @@ def main() -> None:
     if "dark_mode" not in st.session_state:
         st.session_state["dark_mode"] = get_setting("dark_mode", "0") == "1"
 
+    page = sync_route_and_theme()
     dark_mode = bool(st.session_state["dark_mode"])
     load_css(dark_mode=dark_mode)
+    render_navbar(page, dark_mode)
 
     try:
         pipeline, metadata = load_model_bundle()
@@ -58,7 +60,6 @@ def main() -> None:
 
     reports = load_datasets_and_reports()
     model_metrics = load_model_metrics()
-    page = render_navbar()
 
     if page == "Dashboard":
         dashboard.render(metadata, reports, model_metrics, dark_mode)

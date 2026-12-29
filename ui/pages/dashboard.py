@@ -37,6 +37,7 @@ def render(metadata: dict, reports: dict, model_metrics: dict | None, dark_mode:
         )
     with h_right:
         if st.button("+ New Prediction", type="primary", width="stretch"):
+            st.query_params["page"] = "predict"
             st.session_state["nav_page"] = "Effort Prediction"
             st.rerun()
 
