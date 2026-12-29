@@ -14,6 +14,7 @@ MOON_SVG = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="
 NAV_ITEMS = [
     ("dashboard", "Dashboard", "Home"),
     ("predict", "Effort Prediction", "Predict"),
+    ("batch", "Batch CSV", "Batch CSV"),
     ("history", "Prediction History", "History"),
     ("analytics", "Analytics", "Analytics"),
     ("models", "Model Information", "Models"),

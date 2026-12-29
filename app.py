@@ -25,6 +25,7 @@ from ui.navbar import render_navbar, sync_route_and_theme
 from ui.pages import (
     about,
     analytics,
+    batch_estimator,
     dashboard,
     history,
     model_info,
@@ -65,6 +66,8 @@ def main() -> None:
         dashboard.render(metadata, reports, model_metrics, dark_mode)
     elif page == "Effort Prediction":
         predict_page.render(pipeline, metadata, reports, dark_mode)
+    elif page == "Batch CSV":
+        batch_estimator.render(pipeline, metadata, reports, dark_mode)
     elif page == "Prediction History":
         history.render()
     elif page == "Analytics":
