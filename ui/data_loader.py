@@ -2,12 +2,6 @@
 Data & Model Loading Layer (Separate from UI Rendering)
 Loads the real Joblib ensemble pipeline, metadata JSON, genuine CSV reports,
 and untouched/cleaned datasets — never creates dummy data or fake results.
-
-Cross-version safeguard:
-If the saved .joblib artifact was pickled under a different scikit-learn minor
-version (e.g., Python 3.13/3.14 cloud runtimes removing internal classes such
-as `_RemainderColsList`), this module deterministically rebuilds and fits the
-exact same pipeline from `dataset/processed/cleaned_effort_dataset.csv`.
 """
 
 import json
@@ -24,11 +18,7 @@ if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
 
 from src.ensemble import build_ensemble_pipeline
-from src.preprocessing import (
-    ALL_FEATURES,
-    load_cleaned_dataset,
-    split_features_target,
-)
+from src.preprocessing import ALL_FEATURES, load_cleaned_dataset, split_features_target
 from src.train_models import BEST_K, RANDOM_STATE
 
 MODELS_DIR = PROJECT_ROOT / "models"
@@ -40,6 +30,8 @@ METADATA_PATH = MODELS_DIR / "model_metadata.json"
 METRICS_CSV = REPORTS_DIR / "ensemble_comparison_metrics.csv"
 OOF_CSV = REPORTS_DIR / "ensemble_oof_predictions.csv"
 KSWEEP_CSV = REPORTS_DIR / "k_sweep_results.csv"
+WEIGHTED_METRICS_CSV = REPORTS_DIR / "weighted_vs_equal_metrics.csv"
+WEIGHTED_OOF_CSV = REPORTS_DIR / "weighted_vs_equal_oof.csv"
 
 
 def _fit_pipeline_from_cleaned_data(metadata: dict) -> Tuple[object, dict]:
@@ -78,7 +70,6 @@ def load_model_bundle() -> Tuple[object, dict]:
             metadata["loaded_via"] = "joblib"
             return pipeline, metadata
         except Exception:
-            # Handle cross-version scikit-learn unpickling incompatibilities cleanly
             return _fit_pipeline_from_cleaned_data(metadata)
 
     return _fit_pipeline_from_cleaned_data(metadata)
@@ -88,16 +79,18 @@ def load_model_bundle() -> Tuple[object, dict]:
 def load_reports_data() -> Dict[str, pd.DataFrame]:
     """Load genuine dataset and evaluation CSV files if available."""
     data: Dict[str, pd.DataFrame] = {}
-    if METRICS_CSV.exists():
-        data["metrics"] = pd.read_csv(METRICS_CSV)
-    if OOF_CSV.exists():
-        data["oof"] = pd.read_csv(OOF_CSV)
-    if KSWEEP_CSV.exists():
-        data["ksweep"] = pd.read_csv(KSWEEP_CSV)
-    if CLEANED_CSV.exists():
-        data["dataset"] = pd.read_csv(CLEANED_CSV)
-    if RAW_CSV.exists():
-        data["raw_dataset"] = pd.read_csv(RAW_CSV)
+    mapping = {
+        "metrics": METRICS_CSV,
+        "oof": OOF_CSV,
+        "ksweep": KSWEEP_CSV,
+        "dataset": CLEANED_CSV,
+        "raw_dataset": RAW_CSV,
+        "weighted_metrics": WEIGHTED_METRICS_CSV,
+        "weighted_oof": WEIGHTED_OOF_CSV,
+    }
+    for key, path in mapping.items():
+        if path.exists():
+            data[key] = pd.read_csv(path)
     return data
 
 
@@ -121,7 +114,6 @@ def predict_story_effort(pipeline, input_row: pd.DataFrame) -> Dict[str, float]:
 
 
 def sprint_effort_label(fib_sp: int) -> str:
-    """Plain-English Sprint Planning guidance for Fibonacci Story Points."""
     return {
         1: "Very small, quick task",
         2: "Small, straightforward feature",

@@ -1,59 +1,76 @@
-"""Page 1: Home Dashboard (Clean Minimal Streamlit Layout)."""
+"""Page 1: Modern Home Dashboard."""
 
 import streamlit as st
-from ui.components import render_five_phase_workflow, render_page_header
+from ui.components import render_five_phase_workflow, render_kpi, render_section_title
 
 
 def render(metadata: dict, reports: dict) -> None:
-    render_page_header(
-        "Ensemble Effort Estimation for Novice Agile Teams",
-        "Predict Agile user-story effort (Story Points) using Extra Trees, KNN, and MLP combined in a Voting Regressor.",
+    st.markdown(
+        """
+        <div class="hero">
+            <div class="hero-pill">B.Tech Final-Year Project • Ensemble ML Platform</div>
+            <h1>Ensemble Effort Estimation for Novice Agile Teams</h1>
+            <p>Estimate Agile user-story Story Points with confidence, inspect similar historical
+            stories, plan balanced sprints, and compare equal vs. weighted Voting Regressors —
+            all powered by real, leak-free Machine Learning.</p>
+        </div>
+        """,
+        unsafe_allow_html=True,
     )
 
     cleaned_count = len(reports["dataset"]) if "dataset" in reports else metadata["training_rows"]
     raw_count = len(reports["raw_dataset"]) if "raw_dataset" in reports else None
+    raw_sub = f"{raw_count} raw ({raw_count - cleaned_count} duplicates dropped)" if raw_count else "Unique cleaned records"
 
-    mae_text = "—"
+    mae_text, mae_sub = "—", "Run ensemble.py"
     if "metrics" in reports:
         ens_match = reports["metrics"][reports["metrics"]["model"] == "Voting Ensemble"]
         if not ens_match.empty:
-            mae_text = f"{ens_match.iloc[0]['mae_mean']:.3f} SP"
+            ens = ens_match.iloc[0]
+            mae_text = f"{ens['mae_mean']:.3f} SP"
+            mae_sub = f"10-fold CV (± {ens['mae_std']:.3f})"
 
-    c1, c2, c3, c4 = st.columns(4)
-    c1.metric(
-        "User Stories",
-        str(cleaned_count),
-        help=f"{raw_count} rows in raw CSV before removing duplicates." if raw_count else None,
-        border=True,
-    )
-    c2.metric("Effort Drivers", "12", border=True)
-    c3.metric("Selected Model", "Voting Ensemble", border=True)
-    c4.metric("10-Fold CV MAE", mae_text, border=True)
+    hist_count = len(st.session_state.get("prediction_history", []))
+    backlog_sp = sum(i["Fibonacci SP"] for i in st.session_state.get("sprint_backlog", []))
 
-    st.divider()
-    st.subheader("Quick Navigation")
-    n1, n2, n3, n4 = st.columns(4)
-    links = [
-        (n1, "Effort Prediction", "Estimate Story Points from the 12 effort drivers.", "Open Predictor"),
-        (n2, "Model Performance", "Compare ET, KNN, MLP & Ensemble MAE, MSE, RMSE.", "View Metrics"),
-        (n3, "Dataset Analysis", "Preview data, stats, missing values & charts.", "Explore Data"),
-        (n4, "About Project", "Problem statement, methodology & references.", "Read More"),
+    c1, c2, c3, c4 = st.columns(4, gap="medium")
+    with c1:
+        render_kpi("User Stories", str(cleaned_count), raw_sub, "accent")
+    with c2:
+        render_kpi("Voting Ensemble MAE", mae_text, mae_sub, "indigo")
+    with c3:
+        render_kpi("Effort Drivers", "12", f"Top K={metadata['k_selected']} selected by MI", "emerald")
+    with c4:
+        render_kpi("Session Backlog", f"{backlog_sp} SP", f"{hist_count} estimates in history", "amber")
+
+    render_section_title("Explore Features")
+    n1, n2, n3, n4 = st.columns(4, gap="medium")
+    cards = [
+        (n1, "🔮 Effort Prediction", "12-driver form, similar past stories, and HTML/MD report export.", "Effort Prediction", "Open Predictor"),
+        (n2, "📋 Sprint Planner", "Build a sprint backlog, monitor team capacity & export CSV.", "Sprint Planner", "Open Planner"),
+        (n3, "📈 Model Performance", "Compare ET, KNN, MLP, Equal & Weighted Voting Ensembles.", "Model Performance", "View Metrics"),
+        (n4, "🗂️ Dataset Analysis", "Audit rows, types, missing values, stats & interactive charts.", "Dataset Analysis", "Explore Data"),
     ]
-    for col, page_name, desc, btn_label in links:
+    for col, title, desc, target, btn in cards:
         with col:
-            with st.container(border=True):
-                st.markdown(f"**{page_name}**")
-                st.caption(desc)
-                if st.button(btn_label, key=f"quick_{page_name}", width="stretch"):
-                    st.session_state["nav_page"] = page_name
-                    st.rerun()
+            st.markdown(
+                f'<div class="feature-card" style="margin-bottom:0.5rem;"><h4>{title}</h4><p>{desc}</p></div>',
+                unsafe_allow_html=True,
+            )
+            if st.button(btn, key=f"home_{target}", width="stretch"):
+                st.session_state["nav_page"] = target
+                st.rerun()
 
-    st.divider()
-    st.subheader("Five-Phase Workflow")
+    render_section_title("Five-Phase Research Workflow")
     render_five_phase_workflow()
 
-    st.caption(
-        "Reference: Alsaadi & Saeedi (2024), Information and Software Technology, Vol. 170, 107447. "
-        "Dataset DOI: 10.17632/v42jh4nfzh.1 — all metrics shown are genuine runs from this project."
+    st.markdown(
+        """
+        <div class="soft-note">
+            <strong>Real Data Guarantee:</strong> Powered strictly by the official Mendeley dataset
+            published with Alsaadi &amp; Saeedi (2024), <em>Information and Software Technology</em>, Vol. 170, 107447.
+            Zero dummy predictions or fabricated metrics.
+        </div>
+        """,
+        unsafe_allow_html=True,
     )
-
