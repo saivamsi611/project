@@ -3,7 +3,7 @@ AgileEffort AI — Modern B2B SaaS Application
 Ensemble Effort Estimation for Novice Agile Teams Using Machine Learning
 
 Run from project root using:
-    .\.venv311\Scripts\python.exe -m streamlit run app.py
+    .venv311/Scripts/python.exe -m streamlit run app.py
 """
 
 import sys

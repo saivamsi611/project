@@ -5,7 +5,7 @@ user stories, saves it with Joblib (plus JSON metadata for Streamlit), and runs
 automated reload & edge-case checks.
 
 Run from project root using:
-    .\.venv311\Scripts\python.exe -m src.save_model
+    .venv311/Scripts/python.exe -m src.save_model
 """
 
 import json

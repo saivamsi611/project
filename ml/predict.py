@@ -64,7 +64,7 @@ def load_model_bundle() -> Tuple[Any, dict]:
         )
     metadata = json.loads(METADATA_PATH.read_text(encoding="utf-8"))
 
-    if PIPELINE_PATH.exists():
+    if PIPELINE_PATH.exists() and metadata.get("sklearn_version") == sklearn.__version__:
         try:
             pipeline = joblib.load(PIPELINE_PATH)
             metadata["loaded_via"] = "joblib"
@@ -72,6 +72,7 @@ def load_model_bundle() -> Tuple[Any, dict]:
         except Exception:
             return _fit_pipeline_from_cleaned_data(metadata)
 
+    # Avoid cross-version unpickling warnings/errors (e.g., sklearn 1.6.1 -> 1.10.0 on cloud)
     return _fit_pipeline_from_cleaned_data(metadata)
 
 
