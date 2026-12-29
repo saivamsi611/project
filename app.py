@@ -1,6 +1,6 @@
 """
+AgileEffort AI — Modern B2B SaaS Application
 Ensemble Effort Estimation for Novice Agile Teams Using Machine Learning
-Modern, responsive, modular 6-page Streamlit application.
 
 Run from project root using:
     .\.venv311\Scripts\python.exe -m streamlit run app.py
@@ -14,84 +14,42 @@ PROJECT_ROOT = Path(__file__).resolve().parent
 if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
 
-from ui.data_loader import load_model_bundle, load_reports_data, predict_story_effort  # noqa: F401
-from ui.pages import about, dataset_analysis, home, performance, prediction, sprint_planner
-from ui.sprint_helpers import init_session_state
-from ui.styles import inject_custom_css
-
-PAGES = [
-    "Home",
-    "Effort Prediction",
-    "Sprint Planner",
-    "Model Performance",
-    "Dataset Analysis",
-    "About Project",
-]
+from ml.predict import (  # noqa: F401
+    load_datasets_and_reports,
+    load_model_bundle,
+    load_model_metrics,
+    predict_effort,
+)
+from ui.components import load_css
+from ui.pages import (
+    about,
+    analytics,
+    dashboard,
+    history,
+    model_info,
+    predict_effort as predict_page,
+    settings,
+)
+from ui.sidebar import render_sidebar
+from ui.storage import get_setting, init_db
 
 st.set_page_config(
-    page_title="Agile Effort Estimator",
+    page_title="AgileEffort AI",
     page_icon="📊",
     layout="wide",
     initial_sidebar_state="expanded",
 )
 
 
-def render_sidebar(metadata: dict) -> str:
-    with st.sidebar:
-        st.markdown(
-            """
-            <div class="sb-brand">
-                <div class="sb-logo">AE</div>
-                <div>
-                    <div class="sb-title">Agile Effort Estimator</div>
-                    <div class="sb-sub">Ensemble ML Platform</div>
-                    <div class="live-badge"><span class="live-dot"></span>Model Ready</div>
-                </div>
-            </div>
-            """,
-            unsafe_allow_html=True,
-        )
-
-        default_page = st.session_state.get("nav_page", "Home")
-        if default_page not in PAGES:
-            default_page = "Home"
-
-        selected = st.radio(
-            "Navigation",
-            options=PAGES,
-            index=PAGES.index(default_page),
-            label_visibility="collapsed",
-        )
-        st.session_state["nav_page"] = selected
-
-        st.markdown("---")
-        chips = "".join(f'<span class="sb-chip">{f}</span>' for f in metadata["selected_features"])
-        backlog_count = len(st.session_state.get("sprint_backlog", []))
-        hist_count = len(st.session_state.get("prediction_history", []))
-        st.markdown(
-            f"""
-            <div class="sb-card">
-                <div class="sb-label">Active Ensemble</div>
-                <div style="color:#E2E8F0;line-height:1.45;">
-                    <strong>Voting Regressor</strong><br>
-                    ET + KNN + MLP · <strong>{metadata['training_rows']}</strong> stories
-                </div>
-                <div class="sb-label" style="margin-top:0.6rem;">Top-{metadata['k_selected']} MI Drivers</div>
-                <div>{chips}</div>
-                <div style="margin-top:0.65rem;padding-top:0.5rem;border-top:1px solid rgba(148,163,184,0.2);font-size:0.74rem;color:#94A3B8;">
-                    History: <strong style="color:#E2E8F0;">{hist_count}</strong> &nbsp;•&nbsp;
-                    Backlog: <strong style="color:#E2E8F0;">{backlog_count}</strong>
-                </div>
-            </div>
-            """,
-            unsafe_allow_html=True,
-        )
-    return selected
-
-
 def main() -> None:
-    inject_custom_css()
-    init_session_state()
+    init_db()
+
+    # Load persisted theme preference on first session boot
+    if "dark_mode" not in st.session_state:
+        st.session_state["dark_mode"] = get_setting("dark_mode", "0") == "1"
+
+    dark_mode = bool(st.session_state["dark_mode"])
+    load_css(dark_mode=dark_mode)
 
     try:
         pipeline, metadata = load_model_bundle()
@@ -99,21 +57,24 @@ def main() -> None:
         st.error(f"Could not load the trained ML pipeline: {exc}")
         st.stop()
 
-    reports = load_reports_data()
-    page = render_sidebar(metadata)
+    reports = load_datasets_and_reports()
+    model_metrics = load_model_metrics()
+    page = render_sidebar(metadata, metadata.get("loaded_via", "joblib"))
 
-    if page == "Home":
-        home.render(metadata, reports)
+    if page == "Dashboard":
+        dashboard.render(metadata, reports, model_metrics, dark_mode)
     elif page == "Effort Prediction":
-        prediction.render(pipeline, metadata, reports)
-    elif page == "Sprint Planner":
-        sprint_planner.render()
-    elif page == "Model Performance":
-        performance.render(metadata, reports)
-    elif page == "Dataset Analysis":
-        dataset_analysis.render(reports)
-    else:
+        predict_page.render(pipeline, metadata, reports, dark_mode)
+    elif page == "Prediction History":
+        history.render()
+    elif page == "Analytics":
+        analytics.render(reports, model_metrics, dark_mode)
+    elif page == "Model Information":
+        model_info.render(metadata, model_metrics, reports, dark_mode)
+    elif page == "About Project":
         about.render(metadata)
+    else:
+        settings.render(metadata)
 
 
 if __name__ == "__main__":

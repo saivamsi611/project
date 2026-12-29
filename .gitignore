@@ -12,10 +12,12 @@ __pycache__/
 # Jupyter checkpoints
 .ipynb_checkpoints/
 
-# Local OS / editor junk
+# Local OS / editor junk / local runtime DB
 .DS_Store
 Thumbs.db
 *.log
 .vscode/
+data/*.db
+data/*.db-journal
 
 # Keep project artifacts, models, dataset, and reports tracked

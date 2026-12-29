@@ -1,0 +1,100 @@
+{
+  "validation": "10-Fold Cross-Validation (leak-free DriverMISelector + StandardScaler + OneHotEncoder inside each fold)",
+  "dataset_rows_cleaned": 134,
+  "k_selected": 5,
+  "selected_features": [
+    "Size",
+    "Complexity",
+    "relatedtechnologies",
+    "platform",
+    "Teammembers"
+  ],
+  "models": [
+    {
+      "name": "MLP",
+      "mae": 0.7687,
+      "mae_std": 0.2577,
+      "mse": 1.8801,
+      "mse_std": 1.8203,
+      "rmse": 1.2337,
+      "rmse_std": 0.5984,
+      "oof_mae": 0.7678,
+      "oof_rmse": 1.3675,
+      "r2": 0.8383
+    },
+    {
+      "name": "Extra Trees",
+      "mae": 0.7803,
+      "mae_std": 0.3829,
+      "mse": 2.7622,
+      "mse_std": 3.5187,
+      "rmse": 1.4477,
+      "rmse_std": 0.8163,
+      "oof_mae": 0.7788,
+      "oof_rmse": 1.6537,
+      "r2": 0.7636
+    },
+    {
+      "name": "Voting Ensemble",
+      "mae": 0.7828,
+      "mae_std": 0.3116,
+      "mse": 2.0046,
+      "mse_std": 1.6316,
+      "rmse": 1.2838,
+      "rmse_std": 0.5971,
+      "oof_mae": 0.7807,
+      "oof_rmse": 1.411,
+      "r2": 0.8279
+    },
+    {
+      "name": "KNN",
+      "mae": 0.9792,
+      "mae_std": 0.3873,
+      "mse": 3.6318,
+      "mse_std": 3.0074,
+      "rmse": 1.7,
+      "rmse_std": 0.8612,
+      "oof_mae": 0.9806,
+      "oof_rmse": 1.9091,
+      "r2": 0.6849
+    }
+  ],
+  "weighted_comparison": [
+    {
+      "strategy": "Weighted Voting (ET=2, KNN=1, MLP=3)",
+      "mae_mean": 0.7434188168972052,
+      "mae_std": 0.3063520564098802,
+      "mse_mean": 1.9135823941652803,
+      "mse_std": 1.8927020757287338,
+      "rmse_mean": 1.225175212815627,
+      "rmse_std": 0.6422834982057868,
+      "oof_mae": 0.7409841410786708,
+      "oof_mse": 1.8977212761009652,
+      "oof_rmse": 1.377578047190418
+    },
+    {
+      "strategy": "Adaptive In-Fold Weighted Voting",
+      "mae_mean": 0.7644138102954509,
+      "mae_std": 0.30223468124089364,
+      "mse_mean": 1.9661617531417346,
+      "mse_std": 1.706718244062414,
+      "rmse_mean": 1.260329490121724,
+      "rmse_std": 0.6145985107948524,
+      "oof_mae": 0.7627346130022616,
+      "oof_mse": 1.9563879401210469,
+      "oof_rmse": 1.3987093837252422
+    },
+    {
+      "strategy": "Equal Voting (1, 1, 1)",
+      "mae_mean": 0.7828350572469316,
+      "mae_std": 0.31161239850885947,
+      "mse_mean": 2.004589920396133,
+      "mse_std": 1.6316155002445345,
+      "rmse_mean": 1.2837788930035385,
+      "rmse_std": 0.5970776116006542,
+      "oof_mae": 0.7806847825879766,
+      "oof_mse": 1.9910038757421682,
+      "oof_rmse": 1.411029367427258
+    }
+  ]
+}
